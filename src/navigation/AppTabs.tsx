@@ -13,6 +13,9 @@ import type {
     PrivateRootStackParamList,
 } from "@/navigation/types"
 import PlaceholderScreen from "@/screens/PlaceholderScreen"
+import CategoryRecipesScreen from "@/screens/discover/CategoryRecipesScreen"
+import DiscoverScreen from "@/screens/discover/DiscoverScreen"
+import RecipeDetailScreen from "@/screens/discover/RecipeDetailScreen"
 import { useTheme } from "@/theme/ThemeContext"
 
 const Tab = createBottomTabNavigator<AppTabsParamList>()
@@ -26,18 +29,11 @@ function useOpenProfile() {
 }
 
 function DiscoverStack() {
-    const openProfile = useOpenProfile()
     return (
         <DiscoverStackNav.Navigator screenOptions={{ headerShown: false }}>
-            <DiscoverStackNav.Screen name="DiscoverHome">
-                {() => (
-                    <PlaceholderScreen
-                        title="Découvrir"
-                        subtitle="Étape 4 : Recette du jour, grille des catégories, recherche debouncée."
-                        onOpenProfile={openProfile}
-                    />
-                )}
-            </DiscoverStackNav.Screen>
+            <DiscoverStackNav.Screen name="DiscoverHome" component={DiscoverScreen} />
+            <DiscoverStackNav.Screen name="CategoryRecipes" component={CategoryRecipesScreen} />
+            <DiscoverStackNav.Screen name="RecipeDetail" component={RecipeDetailScreen} />
         </DiscoverStackNav.Navigator>
     )
 }
