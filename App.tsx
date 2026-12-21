@@ -1,45 +1,45 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React, { useState } from "react"
+import { View } from "react-native"
+import { SafeAreaProvider } from "react-native-safe-area-context"
+import AtomBadge from "@/components/atoms/AtomBadge"
+import AtomButton from "@/components/atoms/AtomButton"
+import AtomText from "@/components/atoms/AtomText"
+import RatingStars from "@/components/molecules/RatingStars"
+import SearchBar from "@/components/molecules/SearchBar"
+import AppLayout from "@/components/templates/AppLayout"
+import { ThemeProvider, useTheme } from "@/theme/ThemeContext"
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+function DemoScreen() {
+    const { mode, toggleTheme, spacing } = useTheme()
+    const [search, setSearch] = useState("")
+    const [rating, setRating] = useState(4)
+
+    return (
+        <AppLayout
+            title="CookNote — Design System"
+            rightActionLabel={mode === "dark" ? "Clair" : "Sombre"}
+            onRightAction={toggleTheme}
+            scrollable
+        >
+            <View style={{ gap: spacing.md }}>
+                <AtomText variant="title">Design System opérationnel</AtomText>
+                <AtomBadge label={`Thème actif : ${mode}`} tone="primary" />
+                <SearchBar value={search} onChangeText={setSearch} />
+                <RatingStars rating={rating} onChange={setRating} />
+                <AtomButton label="Basculer Clair / Sombre (MMKV)" onPress={toggleTheme} />
+            </View>
+        </AppLayout>
+    )
+}
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
+    return (
+        <SafeAreaProvider>
+            <ThemeProvider>
+                <DemoScreen />
+            </ThemeProvider>
+        </SafeAreaProvider>
+    )
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
+export default App
