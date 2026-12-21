@@ -5,6 +5,7 @@ import { useShallow } from "zustand/react/shallow"
 import AtomButton from "@/components/atoms/AtomButton"
 import AtomInput from "@/components/atoms/AtomInput"
 import AtomText from "@/components/atoms/AtomText"
+import CameraCaptureModal from "@/components/organisms/CameraCaptureModal"
 import AppLayout from "@/components/templates/AppLayout"
 import type { MyRecipesStackParamList } from "@/navigation/types"
 import { useAuthStore } from "@/store/useAuthStore"
@@ -19,6 +20,7 @@ import {
     type Difficulty,
     type RecipeFormInput,
 } from "@/types/recipe.types"
+import { pickImageFromGallery } from "@/utils/fileStorage"
 import { validateRecipeForm } from "@/utils/validators"
 
 type Props = NativeStackScreenProps<MyRecipesStackParamList, "RecipeForm">
@@ -74,6 +76,7 @@ function RecipeFormScreen(props: Props) {
         existingRecipe ? String(existingRecipe.servings) : "2",
     )
     const [image, setImage] = useState(existingRecipe?.image ?? "")
+    const [cameraVisible, setCameraVisible] = useState(false)
 
     const [ingredients, setIngredients] = useState<IngredientRow[]>(() =>
         existingRecipe && existingRecipe.ingredients.length > 0
@@ -199,10 +202,30 @@ function RecipeFormScreen(props: Props) {
                         ]}
                     >
                         <AtomText variant="caption" muted align="center">
-                            Photo optionnelle (caméra/galerie à l'Étape 6)
+                            Photo optionnelle de votre recette
                         </AtomText>
                     </View>
                 )}
+
+                <View style={[styles.row, { gap: spacing.sm }]}>
+                    <AtomButton
+                        label="Prendre une photo"
+                        variant="secondary"
+                        onPress={() => setCameraVisible(true)}
+                        style={styles.flex}
+                    />
+                    <AtomButton
+                        label="Galerie"
+                        variant="secondary"
+                        onPress={async () => {
+                            const uri = await pickImageFromGallery()
+                            if (uri) {
+                                setImage(uri)
+                            }
+                        }}
+                        style={styles.flex}
+                    />
+                </View>
 
                 <AtomInput
                     label="Titre"
@@ -452,6 +475,12 @@ function RecipeFormScreen(props: Props) {
                     onPress={handleSubmit}
                 />
             </View>
+
+            <CameraCaptureModal
+                visible={cameraVisible}
+                onClose={() => setCameraVisible(false)}
+                onPhotoCaptured={(uri) => setImage(uri)}
+            />
         </AppLayout>
     )
 }

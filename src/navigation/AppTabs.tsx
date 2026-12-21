@@ -1,21 +1,18 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"
-import { useNavigation } from "@react-navigation/native"
-import {
-    createNativeStackNavigator,
-    type NativeStackNavigationProp,
-} from "@react-navigation/native-stack"
+import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import React from "react"
 import type {
     AppTabsParamList,
     DiscoverStackParamList,
     JournalStackParamList,
     MyRecipesStackParamList,
-    PrivateRootStackParamList,
 } from "@/navigation/types"
-import PlaceholderScreen from "@/screens/PlaceholderScreen"
 import CategoryRecipesScreen from "@/screens/discover/CategoryRecipesScreen"
 import DiscoverScreen from "@/screens/discover/DiscoverScreen"
 import RecipeDetailScreen from "@/screens/discover/RecipeDetailScreen"
+import JournalDetailScreen from "@/screens/journal/JournalDetailScreen"
+import JournalListScreen from "@/screens/journal/JournalListScreen"
+import NewJournalEntryScreen from "@/screens/journal/NewJournalEntryScreen"
 import MyRecipesScreen from "@/screens/myRecipes/MyRecipesScreen"
 import RecipeFormScreen from "@/screens/myRecipes/RecipeFormScreen"
 import ShoppingScreen from "@/screens/shopping/ShoppingScreen"
@@ -25,11 +22,6 @@ const Tab = createBottomTabNavigator<AppTabsParamList>()
 const DiscoverStackNav = createNativeStackNavigator<DiscoverStackParamList>()
 const MyRecipesStackNav = createNativeStackNavigator<MyRecipesStackParamList>()
 const JournalStackNav = createNativeStackNavigator<JournalStackParamList>()
-
-function useOpenProfile() {
-    const rootNav = useNavigation<NativeStackNavigationProp<PrivateRootStackParamList>>()
-    return () => rootNav.navigate("Profile")
-}
 
 function DiscoverStack() {
     return (
@@ -52,18 +44,11 @@ function MyRecipesStack() {
 }
 
 function JournalStack() {
-    const openProfile = useOpenProfile()
     return (
         <JournalStackNav.Navigator screenOptions={{ headerShown: false }}>
-            <JournalStackNav.Screen name="JournalHome">
-                {() => (
-                    <PlaceholderScreen
-                        title="Carnet"
-                        subtitle="Étape 6 : Photos VisionCamera, galerie et scan QR."
-                        onOpenProfile={openProfile}
-                    />
-                )}
-            </JournalStackNav.Screen>
+            <JournalStackNav.Screen name="JournalHome" component={JournalListScreen} />
+            <JournalStackNav.Screen name="NewJournalEntry" component={NewJournalEntryScreen} />
+            <JournalStackNav.Screen name="JournalDetail" component={JournalDetailScreen} />
         </JournalStackNav.Navigator>
     )
 }

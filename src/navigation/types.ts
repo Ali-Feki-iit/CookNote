@@ -1,3 +1,4 @@
+import type { NavigatorScreenParams } from "@react-navigation/native"
 import type { Category } from "@/types/recipe.types"
 
 export type AuthStackParamList = {
@@ -24,14 +25,14 @@ export type JournalStackParamList = {
 }
 
 export type AppTabsParamList = {
-    DiscoverTab: undefined
-    MyRecipesTab: undefined
+    DiscoverTab: NavigatorScreenParams<DiscoverStackParamList> | undefined
+    MyRecipesTab: NavigatorScreenParams<MyRecipesStackParamList> | undefined
     ShoppingTab: undefined
-    JournalTab: undefined
+    JournalTab: NavigatorScreenParams<JournalStackParamList> | undefined
 }
 
 export type PrivateRootStackParamList = {
-    MainTabs: undefined
+    MainTabs: NavigatorScreenParams<AppTabsParamList> | undefined
     Profile: undefined
     QRScannerModal: { onScannedRecipeId?: string } | undefined
 }
