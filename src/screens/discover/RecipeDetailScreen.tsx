@@ -6,7 +6,7 @@ import AtomButton from "@/components/atoms/AtomButton"
 import AtomText from "@/components/atoms/AtomText"
 import StatusFeedback from "@/components/molecules/StatusFeedback"
 import AppLayout from "@/components/templates/AppLayout"
-import type { DiscoverStackParamList } from "@/navigation/types"
+import type { DiscoverStackParamList, MyRecipesStackParamList } from "@/navigation/types"
 import { useAuthStore } from "@/store/useAuthStore"
 import { useFavoritesStore, useIsFavorite } from "@/store/useFavoritesStore"
 import { useRecipesStore, type AsyncStatus } from "@/store/useRecipesStore"
@@ -20,7 +20,9 @@ import {
 } from "@/types/recipe.types"
 import { formatQuantity, scaleQuantity } from "@/utils/scaleQuantity"
 
-type Props = NativeStackScreenProps<DiscoverStackParamList, "RecipeDetail">
+type Props =
+    | NativeStackScreenProps<DiscoverStackParamList, "RecipeDetail">
+    | NativeStackScreenProps<MyRecipesStackParamList, "RecipeDetail">
 
 const CATEGORY_VISUALS: Record<Category, { emoji: string; bg: string }> = {
     entree: { emoji: "🥗", bg: "#DCFCE7" },
