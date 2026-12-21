@@ -1,3 +1,5 @@
+import type { Category } from "@/types/recipe.types"
+
 export type AuthStackParamList = {
     Login: undefined
     Register: undefined
@@ -5,7 +7,7 @@ export type AuthStackParamList = {
 
 export type DiscoverStackParamList = {
     DiscoverHome: undefined
-    CategoryRecipes: { category: string; title: string }
+    CategoryRecipes: { category: Category; title: string }
     RecipeDetail: { recipeId: string }
 }
 
