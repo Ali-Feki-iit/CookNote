@@ -1,3 +1,5 @@
+import type { RecipeFormInput } from "@/types/recipe.types"
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function validateName(name: string): string | null {
@@ -34,4 +36,43 @@ export function validatePasswordConfirm(password: string, confirm: string): stri
         return "Les mots de passe ne correspondent pas."
     }
     return null
+}
+
+export function validateRecipeForm(input: RecipeFormInput): Record<string, string> {
+    const errors: Record<string, string> = {}
+
+    if (input.title.trim().length < 2) {
+        errors.title = "Le titre doit contenir au moins 2 caractères."
+    }
+
+    if (!Number.isFinite(input.durationMin) || input.durationMin <= 0) {
+        errors.durationMin = "La durée doit être supérieure à 0 minute."
+    }
+
+    if (!Number.isFinite(input.servings) || input.servings < 1 || input.servings > 8) {
+        errors.servings = "Le nombre de personnes doit être compris entre 1 et 8."
+    }
+
+    if (input.ingredients.length < 1) {
+        errors.ingredients = "Ajoutez au moins un ingrédient."
+    } else {
+        const hasInvalidIngredient = input.ingredients.some(
+            (ing) =>
+                ing.name.trim().length === 0 ||
+                !Number.isFinite(ing.quantity) ||
+                ing.quantity <= 0,
+        )
+        if (hasInvalidIngredient) {
+            errors.ingredients =
+                "Chaque ingrédient doit avoir un nom et une quantité supérieure à 0."
+        }
+    }
+
+    if (input.steps.length < 1) {
+        errors.steps = "Ajoutez au moins une étape."
+    } else if (input.steps.some((step) => step.trim().length === 0)) {
+        errors.steps = "Aucune étape ne peut être vide."
+    }
+
+    return errors
 }
