@@ -50,10 +50,7 @@ function AppLayout(props: AppLayoutProps) {
                 },
             ]}
         >
-            <StatusBar
-                barStyle={isDark ? "light-content" : "dark-content"}
-                backgroundColor={colors.surface}
-            />
+            <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
 
             {title ? (
                 <AppHeader
