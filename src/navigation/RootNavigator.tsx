@@ -5,6 +5,7 @@ import AppTabs from "@/navigation/AppTabs"
 import AuthStack from "@/navigation/AuthStack"
 import type { PrivateRootStackParamList } from "@/navigation/types"
 import PlaceholderScreen from "@/screens/PlaceholderScreen"
+import QRScannerModal from "@/screens/journal/QRScannerModal"
 import { useAuthStore } from "@/store/useAuthStore"
 
 const PrivateStack = createNativeStackNavigator<PrivateRootStackParamList>()
@@ -34,15 +35,11 @@ function RootNavigator() {
                     />
                 )}
             </PrivateStack.Screen>
-            <PrivateStack.Screen name="QRScannerModal" options={{ presentation: "modal" }}>
-                {({ navigation }) => (
-                    <PlaceholderScreen
-                        title="Scanner un QR Code"
-                        subtitle="Étape 6 : VisionCamera QR cooknote://recipe/{id}."
-                        onBack={() => navigation.goBack()}
-                    />
-                )}
-            </PrivateStack.Screen>
+            <PrivateStack.Screen
+                name="QRScannerModal"
+                component={QRScannerModal}
+                options={{ presentation: "modal" }}
+            />
         </PrivateStack.Navigator>
     )
 }
