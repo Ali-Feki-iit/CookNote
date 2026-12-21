@@ -13,6 +13,12 @@ import type {
     PrivateRootStackParamList,
 } from "@/navigation/types"
 import PlaceholderScreen from "@/screens/PlaceholderScreen"
+import CategoryRecipesScreen from "@/screens/discover/CategoryRecipesScreen"
+import DiscoverScreen from "@/screens/discover/DiscoverScreen"
+import RecipeDetailScreen from "@/screens/discover/RecipeDetailScreen"
+import MyRecipesScreen from "@/screens/myRecipes/MyRecipesScreen"
+import RecipeFormScreen from "@/screens/myRecipes/RecipeFormScreen"
+import ShoppingScreen from "@/screens/shopping/ShoppingScreen"
 import { useTheme } from "@/theme/ThemeContext"
 
 const Tab = createBottomTabNavigator<AppTabsParamList>()
@@ -26,47 +32,22 @@ function useOpenProfile() {
 }
 
 function DiscoverStack() {
-    const openProfile = useOpenProfile()
     return (
         <DiscoverStackNav.Navigator screenOptions={{ headerShown: false }}>
-            <DiscoverStackNav.Screen name="DiscoverHome">
-                {() => (
-                    <PlaceholderScreen
-                        title="Découvrir"
-                        subtitle="Étape 4 : Recette du jour, grille des catégories, recherche debouncée."
-                        onOpenProfile={openProfile}
-                    />
-                )}
-            </DiscoverStackNav.Screen>
+            <DiscoverStackNav.Screen name="DiscoverHome" component={DiscoverScreen} />
+            <DiscoverStackNav.Screen name="CategoryRecipes" component={CategoryRecipesScreen} />
+            <DiscoverStackNav.Screen name="RecipeDetail" component={RecipeDetailScreen} />
         </DiscoverStackNav.Navigator>
     )
 }
 
 function MyRecipesStack() {
-    const openProfile = useOpenProfile()
     return (
         <MyRecipesStackNav.Navigator screenOptions={{ headerShown: false }}>
-            <MyRecipesStackNav.Screen name="MyRecipesHome">
-                {() => (
-                    <PlaceholderScreen
-                        title="Mes recettes"
-                        subtitle="Étape 5 : Favoris, Créées par moi et Formulaire dynamique."
-                        onOpenProfile={openProfile}
-                    />
-                )}
-            </MyRecipesStackNav.Screen>
+            <MyRecipesStackNav.Screen name="MyRecipesHome" component={MyRecipesScreen} />
+            <MyRecipesStackNav.Screen name="RecipeForm" component={RecipeFormScreen} />
+            <MyRecipesStackNav.Screen name="RecipeDetail" component={RecipeDetailScreen} />
         </MyRecipesStackNav.Navigator>
-    )
-}
-
-function ShoppingPlaceholder() {
-    const openProfile = useOpenProfile()
-    return (
-        <PlaceholderScreen
-            title="Courses"
-            subtitle="Étape 5 : SectionList regroupée par recette + compteur Zustand."
-            onOpenProfile={openProfile}
-        />
     )
 }
 
@@ -110,7 +91,7 @@ function AppTabs() {
             />
             <Tab.Screen
                 name="ShoppingTab"
-                component={ShoppingPlaceholder}
+                component={ShoppingScreen}
                 options={{ title: "Courses" }}
             />
             <Tab.Screen name="JournalTab" component={JournalStack} options={{ title: "Carnet" }} />
