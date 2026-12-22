@@ -6,6 +6,7 @@ type FavoritesState = {
     favoritesByUser: Record<string, string[]>
     _hasHydrated: boolean
     toggleFavorite: (userId: string, recipeId: string) => void
+    clearUserData: (userId: string) => void
     setHasHydrated: (value: boolean) => void
 }
 
@@ -19,6 +20,14 @@ export const useFavoritesStore = create<FavoritesState>()(
 
             setHasHydrated: (value) => {
                 set({ _hasHydrated: value })
+            },
+
+            clearUserData: (userId) => {
+                set((state) => {
+                    const next = { ...state.favoritesByUser }
+                    delete next[userId]
+                    return { favoritesByUser: next }
+                })
             },
 
             toggleFavorite: (userId, recipeId) => {
