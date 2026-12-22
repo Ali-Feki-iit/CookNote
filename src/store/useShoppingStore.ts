@@ -13,6 +13,7 @@ type ShoppingState = {
     toggleItem: (userId: string, itemId: string) => void
     removeChecked: (userId: string) => void
     clearAll: (userId: string) => void
+    clearUserData: (userId: string) => void
     setHasHydrated: (value: boolean) => void
 }
 
@@ -108,6 +109,14 @@ export const useShoppingStore = create<ShoppingState>()(
                         [userId]: [],
                     },
                 }))
+            },
+
+            clearUserData: (userId) => {
+                set((state) => {
+                    const next = { ...state.itemsByUser }
+                    delete next[userId]
+                    return { itemsByUser: next }
+                })
             },
         }),
         {

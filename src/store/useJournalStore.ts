@@ -9,6 +9,7 @@ type JournalState = {
     _hasHydrated: boolean
     addEntry: (userId: string, input: Omit<JournalEntry, "id">) => JournalEntry
     deleteEntry: (userId: string, entryId: string) => void
+    clearUserData: (userId: string) => void
     setHasHydrated: (value: boolean) => void
 }
 
@@ -54,6 +55,14 @@ export const useJournalStore = create<JournalState>()(
                             [userId]: existing.filter((entry) => entry.id !== entryId),
                         },
                     }
+                })
+            },
+
+            clearUserData: (userId) => {
+                set((state) => {
+                    const next = { ...state.entriesByUser }
+                    delete next[userId]
+                    return { entriesByUser: next }
                 })
             },
         }),
