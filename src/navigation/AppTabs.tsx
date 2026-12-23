@@ -1,6 +1,7 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import React from "react"
+import { Text } from "react-native"
 import type {
     AppTabsParamList,
     DiscoverStackParamList,
@@ -53,12 +54,31 @@ function JournalStack() {
     )
 }
 
+const TAB_ICONS: Record<keyof AppTabsParamList, string> = {
+    DiscoverTab: "🔍",
+    MyRecipesTab: "📖",
+    ShoppingTab: "🛒",
+    JournalTab: "📷",
+}
+
+function renderTabIcon(
+    routeName: keyof AppTabsParamList,
+    focused: boolean,
+    size: number,
+): React.ReactElement {
+    return (
+        <Text style={{ fontSize: Math.round(size * 0.85), opacity: focused ? 1 : 0.7 }}>
+            {TAB_ICONS[routeName]}
+        </Text>
+    )
+}
+
 function AppTabs() {
     const { colors } = useTheme()
 
     return (
         <Tab.Navigator
-            screenOptions={{
+            screenOptions={({ route }) => ({
                 headerShown: false,
                 tabBarActiveTintColor: colors.primary,
                 tabBarInactiveTintColor: colors.textMuted,
@@ -66,7 +86,8 @@ function AppTabs() {
                     backgroundColor: colors.surface,
                     borderTopColor: colors.border,
                 },
-            }}
+                tabBarIcon: ({ focused, size }) => renderTabIcon(route.name, focused, size),
+            })}
         >
             <Tab.Screen name="DiscoverTab" component={DiscoverStack} options={{ title: "Découvrir" }} />
             <Tab.Screen
