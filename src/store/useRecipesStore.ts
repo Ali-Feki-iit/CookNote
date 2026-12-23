@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
-import { recipeRepository } from "@/repositories/recipeRepository"
+import { recipeRepository, setSimulateErrors } from "@/repositories/recipeRepository"
 import { zustandMmkvStorage } from "@/store/storage"
 import type { Category, Recipe, RecipeFormInput } from "@/types/recipe.types"
 
@@ -20,6 +20,7 @@ type RecipesState = {
     searchStatus: AsyncStatus
     searchError: string | null
     customByUser: Record<string, Recipe[]>
+    simulateErrors: boolean
     _hasHydrated: boolean
     fetchCatalog: () => Promise<void>
     fetchRandomRecipe: () => Promise<void>
@@ -29,6 +30,8 @@ type RecipesState = {
     addCustomRecipe: (userId: string, input: RecipeFormInput) => Recipe
     updateCustomRecipe: (userId: string, recipeId: string, input: RecipeFormInput) => void
     deleteCustomRecipe: (userId: string, recipeId: string) => void
+    toggleSimulateErrors: () => void
+    clearUserRecipes: (userId: string) => void
     setHasHydrated: (value: boolean) => void
 }
 
@@ -56,7 +59,24 @@ export const useRecipesStore = create<RecipesState>()(
             searchStatus: "idle",
             searchError: null,
             customByUser: {},
+            simulateErrors: false,
             _hasHydrated: false,
+
+            toggleSimulateErrors: () => {
+                set((state) => {
+                    const next = !state.simulateErrors
+                    setSimulateErrors(next)
+                    return { simulateErrors: next }
+                })
+            },
+
+            clearUserRecipes: (userId) => {
+                set((state) => {
+                    const next = { ...state.customByUser }
+                    delete next[userId]
+                    return { customByUser: next }
+                })
+            },
 
             setHasHydrated: (value) => {
                 set({ _hasHydrated: value })

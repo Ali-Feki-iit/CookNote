@@ -15,6 +15,7 @@ type AuthState = {
     register: (payload: RegisterPayload) => Promise<void>
     login: (payload: LoginPayload) => Promise<void>
     logout: () => void
+    deleteCurrentAccount: () => string | null
     clearError: () => void
     setHasHydrated: (hydrated: boolean) => void
 }
@@ -123,6 +124,20 @@ export const useAuthStore = create<AuthState>()(
                     status: "idle",
                     error: null,
                 })
+            },
+
+            deleteCurrentAccount: () => {
+                const targetId = get().currentUserId
+                if (!targetId) {
+                    return null
+                }
+                set((state) => ({
+                    users: state.users.filter((user) => user.id !== targetId),
+                    currentUserId: null,
+                    status: "idle",
+                    error: null,
+                }))
+                return targetId
             },
         }),
         {
