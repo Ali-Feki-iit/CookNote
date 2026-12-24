@@ -9,6 +9,7 @@ import {
     type Category,
     type Recipe,
 } from "@/types/recipe.types"
+import { getLocalRecipeImage } from "@/utils/recipeImages"
 
 type RecipeCardProps = {
     recipe: Recipe
@@ -29,8 +30,10 @@ function RecipeCard(props: RecipeCardProps) {
     const { recipe, onPress, isFavorite = false, onToggleFavorite } = props
     const { colors, radius, spacing } = useTheme()
 
-    const hasLocalImage =
+    const hasUserPhoto =
         recipe.image.startsWith("file://") || recipe.image.startsWith("content://")
+    const bundledImage = hasUserPhoto ? null : getLocalRecipeImage(recipe.image)
+    const imageSource = hasUserPhoto ? { uri: recipe.image } : bundledImage
     const visual = CATEGORY_VISUALS[recipe.category]
 
     return (
@@ -42,38 +45,45 @@ function RecipeCard(props: RecipeCardProps) {
                     backgroundColor: colors.surface,
                     borderColor: colors.border,
                     borderRadius: radius.lg,
-                    opacity: pressed ? 0.9 : 1,
+                    opacity: pressed ? 0.92 : 1,
                 },
             ]}
         >
-            {hasLocalImage ? (
-                <Image source={{ uri: recipe.image }} style={styles.banner} resizeMode="cover" />
-            ) : (
-                <View style={[styles.banner, { backgroundColor: visual.bg }]}>
-                    <AtomText style={styles.emoji}>{visual.emoji}</AtomText>
-                    <AtomText variant="caption" style={styles.bannerLabel}>
-                        {CATEGORY_LABELS[recipe.category]}
-                    </AtomText>
-                </View>
-            )}
+            <View style={styles.imageWrapper}>
+                {imageSource ? (
+                    <Image source={imageSource} style={styles.image} resizeMode="cover" />
+                ) : (
+                    <View style={[styles.image, styles.fallbackBanner, { backgroundColor: visual.bg }]}>
+                        <AtomText style={styles.emoji}>{visual.emoji}</AtomText>
+                        <AtomText variant="caption" style={styles.bannerLabel}>
+                            {CATEGORY_LABELS[recipe.category]}
+                        </AtomText>
+                    </View>
+                )}
 
-            <View style={{ padding: spacing.md, gap: spacing.sm }}>
-                <View style={styles.headerRow}>
-                    <AtomText variant="subtitle" numberOfLines={2} style={styles.title}>
-                        {recipe.title}
-                    </AtomText>
+                <View style={[styles.topOverlay, { padding: spacing.sm }]}>
+                    <AtomBadge label={CATEGORY_LABELS[recipe.category]} tone="primary" />
+
                     {onToggleFavorite ? (
-                        <Pressable onPress={onToggleFavorite} hitSlop={8}>
+                        <Pressable
+                            onPress={onToggleFavorite}
+                            hitSlop={8}
+                            style={styles.favoritePill}
+                        >
                             <AtomText style={styles.heart}>{isFavorite ? "❤️" : "🤍"}</AtomText>
                         </Pressable>
                     ) : null}
                 </View>
+            </View>
 
-                <View style={[styles.badgesRow, { gap: spacing.xs }]}>
-                    <AtomBadge label={CATEGORY_LABELS[recipe.category]} tone="primary" />
-                    <AtomBadge label={DIFFICULTY_LABELS[recipe.difficulty]} />
-                    <AtomBadge label={`${recipe.durationMin} min`} />
-                </View>
+            <View style={{ padding: spacing.md, gap: spacing.xs + 2 }}>
+                <AtomText variant="subtitle" numberOfLines={2}>
+                    {recipe.title}
+                </AtomText>
+                <AtomText variant="caption" muted>
+                    ⏱ {recipe.durationMin} min • {DIFFICULTY_LABELS[recipe.difficulty]} •{" "}
+                    {recipe.servings} pers.
+                </AtomText>
             </View>
         </Pressable>
     )
@@ -83,38 +93,54 @@ const styles = StyleSheet.create({
     card: {
         borderWidth: 1,
         overflow: "hidden",
+        elevation: 3,
+        shadowColor: "#000000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.08,
+        shadowRadius: 6,
     },
-    banner: {
-        height: 112,
+    imageWrapper: {
+        position: "relative",
         width: "100%",
+        height: 175,
+    },
+    image: {
+        width: "100%",
+        height: 175,
+    },
+    fallbackBanner: {
         alignItems: "center",
         justifyContent: "center",
         gap: 4,
     },
     emoji: {
-        fontSize: 36,
-        lineHeight: 42,
+        fontSize: 42,
+        lineHeight: 48,
     },
     bannerLabel: {
         color: "#1C1917",
         fontWeight: "600",
     },
-    headerRow: {
+    topOverlay: {
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
         flexDirection: "row",
-        alignItems: "flex-start",
         justifyContent: "space-between",
-        gap: 8,
+        alignItems: "center",
     },
-    title: {
-        flex: 1,
+    favoritePill: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        backgroundColor: "rgba(0, 0, 0, 0.42)",
+        alignItems: "center",
+        justifyContent: "center",
     },
     heart: {
-        fontSize: 20,
-        lineHeight: 24,
-    },
-    badgesRow: {
-        flexDirection: "row",
-        flexWrap: "wrap",
+        fontSize: 18,
+        lineHeight: 22,
     },
 })
 
