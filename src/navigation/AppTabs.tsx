@@ -82,9 +82,17 @@ function AppTabs() {
                 headerShown: false,
                 tabBarActiveTintColor: colors.primary,
                 tabBarInactiveTintColor: colors.textMuted,
+                tabBarLabelStyle: {
+                    fontSize: 12,
+                    fontWeight: "600",
+                    marginBottom: 2,
+                },
                 tabBarStyle: {
                     backgroundColor: colors.surface,
                     borderTopColor: colors.border,
+                    height: 64,
+                    paddingTop: 6,
+                    paddingBottom: 8,
                 },
                 tabBarIcon: ({ focused, size }) => renderTabIcon(route.name, focused, size),
             })}

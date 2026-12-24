@@ -34,16 +34,16 @@ function JournalListScreen(props: Props) {
                     {
                         backgroundColor: colors.surface,
                         borderColor: colors.border,
-                        borderRadius: radius.md,
-                        padding: spacing.sm,
-                        gap: spacing.sm,
+                        borderRadius: radius.lg,
+                        padding: spacing.sm + 4,
+                        gap: spacing.md,
                         opacity: pressed ? 0.9 : 1,
                     },
                 ]}
             >
                 <Image
                     source={{ uri: item.photoUri }}
-                    style={[styles.thumbnail, { borderRadius: radius.sm }]}
+                    style={[styles.thumbnail, { borderRadius: radius.md }]}
                     resizeMode="cover"
                 />
                 <View style={[styles.cardBody, { gap: 4 }]}>
@@ -51,7 +51,7 @@ function JournalListScreen(props: Props) {
                         {item.recipeTitle}
                     </AtomText>
                     <AtomText variant="caption" muted>
-                        {item.date}
+                        📅 {item.date}
                     </AtomText>
                     <RatingStars rating={item.rating} size={16} />
                     {item.comment ? (
@@ -62,7 +62,7 @@ function JournalListScreen(props: Props) {
                 </View>
             </Pressable>
         ),
-        [colors.border, colors.surface, navigation, radius.md, radius.sm, spacing.sm],
+        [colors.border, colors.surface, navigation, radius.lg, radius.md, spacing.md, spacing.sm],
     )
 
     return (
@@ -72,10 +72,10 @@ function JournalListScreen(props: Props) {
             onRightAction={() => rootNavigation.navigate("Profile")}
             scrollable={false}
         >
-            <View style={[styles.container, { gap: spacing.sm }]}>
+            <View style={[styles.container, { gap: spacing.md }]}>
                 <View style={styles.statsRow}>
                     <AtomBadge
-                        label={`${count} plat(s) réalisé(s) • Moyenne ${averageRating} / 5`}
+                        label={`🍽️ ${count} plat(s) réalisé(s) • ⭐ ${averageRating} / 5`}
                         tone="primary"
                     />
                 </View>
@@ -104,7 +104,7 @@ function JournalListScreen(props: Props) {
                         data={entries}
                         keyExtractor={(item) => item.id}
                         renderItem={renderItem}
-                        contentContainerStyle={{ gap: spacing.sm, paddingBottom: spacing.lg }}
+                        contentContainerStyle={{ gap: spacing.sm + 2, paddingBottom: spacing.lg }}
                         showsVerticalScrollIndicator={false}
                     />
                 )}
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     },
     actionBtn: {
         flex: 1,
-        minHeight: 42,
+        minHeight: 44,
         paddingVertical: 8,
     },
     card: {
@@ -134,8 +134,8 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     thumbnail: {
-        width: 84,
-        height: 84,
+        width: 88,
+        height: 88,
     },
     cardBody: {
         flex: 1,
