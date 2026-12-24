@@ -18,6 +18,7 @@ import {
     type Category,
     type Recipe,
 } from "@/types/recipe.types"
+import { getLocalRecipeImage } from "@/utils/recipeImages"
 import { formatQuantity, scaleQuantity } from "@/utils/scaleQuantity"
 
 type Props =
@@ -87,6 +88,16 @@ function RecipeDetailScreen(props: Props) {
         )
     }
 
+    const heroSource = useMemo(() => {
+        if (!recipe) {
+            return null
+        }
+        if (recipe.image.startsWith("file://") || recipe.image.startsWith("content://")) {
+            return { uri: recipe.image }
+        }
+        return getLocalRecipeImage(recipe.image)
+    }, [recipe])
+
     return (
         <AppLayout
             title={recipe?.title ?? "Détail recette"}
@@ -103,39 +114,31 @@ function RecipeDetailScreen(props: Props) {
                 />
             ) : (
                 <View style={{ gap: spacing.md, paddingBottom: spacing.xl }}>
-                    {recipe.image.startsWith("file://") || recipe.image.startsWith("content://") ? (
-                        <Image
-                            source={{ uri: recipe.image }}
-                            style={[styles.hero, { borderRadius: radius.lg }]}
-                            resizeMode="cover"
-                        />
-                    ) : (
-                        <View
-                            style={[
-                                styles.hero,
-                                {
-                                    backgroundColor: CATEGORY_VISUALS[recipe.category].bg,
-                                    borderRadius: radius.lg,
-                                },
-                            ]}
-                        >
-                            <AtomText style={styles.heroEmoji}>
-                                {CATEGORY_VISUALS[recipe.category].emoji}
-                            </AtomText>
-                            <AtomText variant="label" style={styles.heroLabel}>
-                                {CATEGORY_LABELS[recipe.category]}
-                            </AtomText>
-                        </View>
-                    )}
+                    <View style={[styles.heroWrapper, { borderRadius: radius.lg }]}>
+                        {heroSource ? (
+                            <Image source={heroSource} style={styles.hero} resizeMode="cover" />
+                        ) : (
+                            <View
+                                style={[
+                                    styles.hero,
+                                    styles.heroFallback,
+                                    { backgroundColor: CATEGORY_VISUALS[recipe.category].bg },
+                                ]}
+                            >
+                                <AtomText style={styles.heroEmoji}>
+                                    {CATEGORY_VISUALS[recipe.category].emoji}
+                                </AtomText>
+                                <AtomText variant="label" style={styles.heroLabel}>
+                                    {CATEGORY_LABELS[recipe.category]}
+                                </AtomText>
+                            </View>
+                        )}
 
-                    <View style={styles.titleRow}>
-                        <AtomText variant="title" style={styles.flex}>
-                            {recipe.title}
-                        </AtomText>
                         {currentUserId ? (
                             <Pressable
                                 onPress={() => toggleFavorite(currentUserId, recipe.id)}
                                 hitSlop={8}
+                                style={styles.heroFavoriteBtn}
                             >
                                 <AtomText style={styles.heart}>
                                     {isFavorite ? "❤️" : "🤍"}
@@ -144,78 +147,109 @@ function RecipeDetailScreen(props: Props) {
                         ) : null}
                     </View>
 
-                    <View style={[styles.badgesRow, { gap: spacing.xs }]}>
-                        <AtomBadge label={CATEGORY_LABELS[recipe.category]} tone="primary" />
-                        <AtomBadge label={DIFFICULTY_LABELS[recipe.difficulty]} />
-                        <AtomBadge label={`${recipe.durationMin} min`} />
-                    </View>
-
                     <View
                         style={[
-                            styles.servingsBox,
+                            styles.contentCard,
                             {
                                 backgroundColor: colors.surface,
                                 borderColor: colors.border,
-                                borderRadius: radius.md,
+                                borderRadius: radius.lg,
                                 padding: spacing.md,
+                                gap: spacing.md,
                             },
                         ]}
                     >
-                        <AtomText variant="label">Nombre de personnes</AtomText>
-                        <View style={[styles.stepperRow, { gap: spacing.md }]}>
-                            <Pressable
-                                onPress={() => setServings((prev) => Math.max(1, prev - 1))}
-                                disabled={servings <= 1}
-                                style={[
-                                    styles.stepperBtn,
-                                    {
-                                        backgroundColor: colors.surfaceAlt,
-                                        borderRadius: radius.sm,
-                                        opacity: servings <= 1 ? 0.4 : 1,
-                                    },
-                                ]}
-                            >
-                                <AtomText variant="subtitle">-</AtomText>
-                            </Pressable>
+                        <AtomText variant="title">{recipe.title}</AtomText>
 
-                            <AtomText variant="subtitle">{servings}</AtomText>
+                        <View style={[styles.badgesRow, { gap: spacing.xs }]}>
+                            <AtomBadge label={`⏱ ${recipe.durationMin} min`} />
+                            <AtomBadge label={DIFFICULTY_LABELS[recipe.difficulty]} />
+                            <AtomBadge label={CATEGORY_LABELS[recipe.category]} tone="primary" />
+                        </View>
 
-                            <Pressable
-                                onPress={() => setServings((prev) => Math.min(8, prev + 1))}
-                                disabled={servings >= 8}
-                                style={[
-                                    styles.stepperBtn,
-                                    {
-                                        backgroundColor: colors.surfaceAlt,
-                                        borderRadius: radius.sm,
-                                        opacity: servings >= 8 ? 0.4 : 1,
-                                    },
-                                ]}
-                            >
-                                <AtomText variant="subtitle">+</AtomText>
-                            </Pressable>
+                        <View
+                            style={[
+                                styles.servingsBox,
+                                {
+                                    backgroundColor: colors.surfaceAlt,
+                                    borderRadius: radius.full,
+                                    paddingVertical: spacing.xs + 2,
+                                    paddingHorizontal: spacing.md,
+                                },
+                            ]}
+                        >
+                            <AtomText variant="label">Portions</AtomText>
+                            <View style={[styles.stepperRow, { gap: spacing.sm }]}>
+                                <Pressable
+                                    onPress={() => setServings((prev) => Math.max(1, prev - 1))}
+                                    disabled={servings <= 1}
+                                    style={[
+                                        styles.stepperBtn,
+                                        {
+                                            backgroundColor: colors.surface,
+                                            borderColor: colors.border,
+                                            opacity: servings <= 1 ? 0.4 : 1,
+                                        },
+                                    ]}
+                                >
+                                    <AtomText variant="subtitle">−</AtomText>
+                                </Pressable>
+
+                                <AtomText variant="label" style={styles.servingsLabel}>
+                                    {servings} pers.
+                                </AtomText>
+
+                                <Pressable
+                                    onPress={() => setServings((prev) => Math.min(8, prev + 1))}
+                                    disabled={servings >= 8}
+                                    style={[
+                                        styles.stepperBtn,
+                                        {
+                                            backgroundColor: colors.surface,
+                                            borderColor: colors.border,
+                                            opacity: servings >= 8 ? 0.4 : 1,
+                                        },
+                                    ]}
+                                >
+                                    <AtomText variant="subtitle">+</AtomText>
+                                </Pressable>
+                            </View>
                         </View>
                     </View>
 
                     <View style={{ gap: spacing.sm }}>
                         <AtomText variant="subtitle">Ingrédients</AtomText>
-                        {scaledIngredients.map((ing, index) => (
-                            <View
-                                key={`${ing.name}-${index}`}
-                                style={[
-                                    styles.ingredientRow,
-                                    {
-                                        borderBottomColor: colors.border,
-                                        paddingVertical: spacing.xs + 2,
-                                    },
-                                ]}
-                            >
-                                <AtomText>{ing.name}</AtomText>
-                                <AtomText variant="label" style={{ color: colors.primary }}>
-                                    {ing.scaledDisplay} {ing.unit}
-                                </AtomText>
-                            </View>
-                        ))}
+                        <View
+                            style={[
+                                styles.ingredientsCard,
+                                {
+                                    backgroundColor: colors.surface,
+                                    borderColor: colors.border,
+                                    borderRadius: radius.md,
+                                    paddingHorizontal: spacing.md,
+                                },
+                            ]}
+                        >
+                            {scaledIngredients.map((ing, index) => (
+                                <View
+                                    key={`${ing.name}-${index}`}
+                                    style={[
+                                        styles.ingredientRow,
+                                        {
+                                            borderBottomColor: colors.border,
+                                            borderBottomWidth:
+                                                index < scaledIngredients.length - 1 ? 1 : 0,
+                                            paddingVertical: spacing.sm + 2,
+                                        },
+                                    ]}
+                                >
+                                    <AtomText>{ing.name}</AtomText>
+                                    <AtomText variant="label" style={{ color: colors.primary }}>
+                                        {ing.scaledDisplay} {ing.unit}
+                                    </AtomText>
+                                </View>
+                            ))}
+                        </View>
                     </View>
 
                     <AtomButton
@@ -235,14 +269,24 @@ function RecipeDetailScreen(props: Props) {
                                         borderColor: colors.border,
                                         borderRadius: radius.md,
                                         padding: spacing.md,
-                                        gap: spacing.xs,
+                                        gap: spacing.sm,
                                     },
                                 ]}
                             >
-                                <AtomText variant="label" style={{ color: colors.primary }}>
-                                    Étape {index + 1}
-                                </AtomText>
-                                <AtomText>{step}</AtomText>
+                                <View
+                                    style={[
+                                        styles.stepNumberBadge,
+                                        { backgroundColor: colors.primary },
+                                    ]}
+                                >
+                                    <AtomText
+                                        variant="label"
+                                        style={{ color: colors.primaryText }}
+                                    >
+                                        {index + 1}
+                                    </AtomText>
+                                </View>
+                                <AtomText style={styles.flex}>{step}</AtomText>
                             </View>
                         ))}
                     </View>
@@ -256,29 +300,45 @@ const styles = StyleSheet.create({
     flex: {
         flex: 1,
     },
-    hero: {
-        height: 170,
+    heroWrapper: {
+        position: "relative",
         width: "100%",
+        height: 240,
+        overflow: "hidden",
+    },
+    hero: {
+        height: 240,
+        width: "100%",
+    },
+    heroFallback: {
         alignItems: "center",
         justifyContent: "center",
         gap: 6,
     },
     heroEmoji: {
-        fontSize: 52,
-        lineHeight: 60,
+        fontSize: 56,
+        lineHeight: 64,
     },
     heroLabel: {
         color: "#1C1917",
     },
-    titleRow: {
-        flexDirection: "row",
+    heroFavoriteBtn: {
+        position: "absolute",
+        top: 12,
+        right: 12,
+        width: 42,
+        height: 42,
+        borderRadius: 21,
+        backgroundColor: "rgba(0, 0, 0, 0.45)",
         alignItems: "center",
-        justifyContent: "space-between",
-        gap: 12,
+        justifyContent: "center",
     },
     heart: {
-        fontSize: 24,
-        lineHeight: 28,
+        fontSize: 20,
+        lineHeight: 24,
+    },
+    contentCard: {
+        borderWidth: 1,
     },
     badgesRow: {
         flexDirection: "row",
@@ -288,7 +348,6 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
-        borderWidth: 1,
     },
     stepperRow: {
         flexDirection: "row",
@@ -297,17 +356,34 @@ const styles = StyleSheet.create({
     stepperBtn: {
         width: 34,
         height: 34,
+        borderRadius: 17,
+        borderWidth: 1,
         alignItems: "center",
         justifyContent: "center",
+    },
+    servingsLabel: {
+        minWidth: 56,
+        textAlign: "center",
+    },
+    ingredientsCard: {
+        borderWidth: 1,
     },
     ingredientRow: {
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        borderBottomWidth: 1,
     },
     stepCard: {
+        flexDirection: "row",
+        alignItems: "flex-start",
         borderWidth: 1,
+    },
+    stepNumberBadge: {
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        alignItems: "center",
+        justifyContent: "center",
     },
 })
 

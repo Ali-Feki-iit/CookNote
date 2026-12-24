@@ -15,6 +15,20 @@ import { useTheme } from "@/theme/ThemeContext"
 
 type Props = NativeStackScreenProps<PrivateRootStackParamList, "Profile">
 
+function getInitials(name: string | undefined): string {
+    if (!name) {
+        return "CN"
+    }
+    const parts = name.trim().split(/\s+/).filter(Boolean)
+    if (parts.length === 0) {
+        return "CN"
+    }
+    if (parts.length === 1) {
+        return (parts[0] ?? "CN").slice(0, 2).toUpperCase()
+    }
+    return `${parts[0]?.[0] ?? ""}${parts[1]?.[0] ?? ""}`.toUpperCase()
+}
+
 function ProfileScreen(props: Props) {
     const { navigation } = props
     const { colors, isDark, radius, spacing, toggleTheme } = useTheme()
@@ -77,10 +91,11 @@ function ProfileScreen(props: Props) {
     }
 
     const statItems = [
-        { label: "Favoris", value: String(favoriteIds.length) },
-        { label: "Recettes créées", value: String(customRecipesCount) },
-        { label: "Plats réalisés", value: String(journalStats.count) },
+        { icon: "❤️", label: "Favoris", value: String(favoriteIds.length) },
+        { icon: "📝", label: "Recettes créées", value: String(customRecipesCount) },
+        { icon: "🍽️", label: "Plats réalisés", value: String(journalStats.count) },
         {
+            icon: "⭐",
             label: "Note moyenne",
             value: journalStats.count > 0 ? `${journalStats.averageRating} / 5` : "—",
         },
@@ -91,18 +106,25 @@ function ProfileScreen(props: Props) {
             <View style={{ gap: spacing.lg, paddingBottom: spacing.xl }}>
                 <View
                     style={[
-                        styles.card,
+                        styles.identityCard,
                         {
                             backgroundColor: colors.surface,
                             borderColor: colors.border,
-                            borderRadius: radius.md,
+                            borderRadius: radius.lg,
                             padding: spacing.md,
-                            gap: spacing.xs,
+                            gap: spacing.md,
                         },
                     ]}
                 >
-                    <AtomText variant="title">{user?.name ?? "Utilisateur"}</AtomText>
-                    <AtomText muted>{user?.email ?? ""}</AtomText>
+                    <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
+                        <AtomText variant="subtitle" style={{ color: colors.primaryText }}>
+                            {getInitials(user?.name)}
+                        </AtomText>
+                    </View>
+                    <View style={styles.flex}>
+                        <AtomText variant="title">{user?.name ?? "Utilisateur"}</AtomText>
+                        <AtomText muted>{user?.email ?? ""}</AtomText>
+                    </View>
                 </View>
 
                 <View style={{ gap: spacing.sm }}>
@@ -149,6 +171,7 @@ function ProfileScreen(props: Props) {
                                     },
                                 ]}
                             >
+                                <AtomText style={styles.statIcon}>{stat.icon}</AtomText>
                                 <AtomText variant="title" style={{ color: colors.primary }}>
                                     {stat.value}
                                 </AtomText>
@@ -206,8 +229,17 @@ const styles = StyleSheet.create({
     flex: {
         flex: 1,
     },
-    card: {
+    identityCard: {
+        flexDirection: "row",
+        alignItems: "center",
         borderWidth: 1,
+    },
+    avatar: {
+        width: 56,
+        height: 56,
+        borderRadius: 28,
+        alignItems: "center",
+        justifyContent: "center",
     },
     switchCard: {
         flexDirection: "row",
@@ -222,6 +254,10 @@ const styles = StyleSheet.create({
     statCard: {
         width: "48%",
         borderWidth: 1,
+    },
+    statIcon: {
+        fontSize: 20,
+        lineHeight: 24,
     },
 })
 

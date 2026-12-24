@@ -3,6 +3,7 @@ import type { NativeStackNavigationProp, NativeStackScreenProps } from "@react-n
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { FlatList, type ListRenderItem, Pressable, StyleSheet, View } from "react-native"
 import { useShallow } from "zustand/react/shallow"
+import AtomBadge from "@/components/atoms/AtomBadge"
 import AtomButton from "@/components/atoms/AtomButton"
 import AtomText from "@/components/atoms/AtomText"
 import RecipeCard from "@/components/molecules/RecipeCard"
@@ -30,12 +31,12 @@ type Props = NativeStackScreenProps<DiscoverStackParamList, "DiscoverHome">
 type DifficultyFilter = "all" | Difficulty
 type DurationFilter = null | 15 | 30 | 45
 
-const CATEGORY_ICONS: Record<Category, string> = {
-    entree: "🥗",
-    plat: "🍝",
-    dessert: "🍰",
-    "petit-dej": "🥐",
-    snack: "🥪",
+const CATEGORY_TILES: Record<Category, { icon: string; lightBg: string; darkBg: string }> = {
+    entree: { icon: "🥗", lightBg: "#ECFDF5", darkBg: "#132A20" },
+    plat: { icon: "🍝", lightBg: "#FFFBEB", darkBg: "#2B2212" },
+    dessert: { icon: "🍰", lightBg: "#FDF2F8", darkBg: "#2B1623" },
+    "petit-dej": { icon: "🥐", lightBg: "#F0F9FF", darkBg: "#132433" },
+    snack: { icon: "🥪", lightBg: "#F5F3FF", darkBg: "#221B33" },
 }
 
 const DURATION_OPTIONS: readonly DurationFilter[] = [null, 15, 30, 45]
@@ -43,28 +44,32 @@ const DURATION_OPTIONS: readonly DurationFilter[] = [null, 15, 30, 45]
 function DiscoverScreen(props: Props) {
     const { navigation } = props
     const rootNavigation = useNavigation<NativeStackNavigationProp<PrivateRootStackParamList>>()
-    const { colors, radius, spacing } = useTheme()
+    const { colors, isDark, radius, spacing } = useTheme()
 
     const currentUserId = useAuthStore((s) => s.currentUserId)
     const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite)
 
     const {
+        catalog,
         recipeOfTheDay,
         randomStatus,
         randomError,
         searchResults,
         searchStatus,
         searchError,
+        fetchCatalog,
         fetchRandomRecipe,
         searchCatalog,
     } = useRecipesStore(
         useShallow((s) => ({
+            catalog: s.catalog,
             recipeOfTheDay: s.recipeOfTheDay,
             randomStatus: s.randomStatus,
             randomError: s.randomError,
             searchResults: s.searchResults,
             searchStatus: s.searchStatus,
             searchError: s.searchError,
+            fetchCatalog: s.fetchCatalog,
             fetchRandomRecipe: s.fetchRandomRecipe,
             searchCatalog: s.searchCatalog,
         })),
@@ -82,13 +87,32 @@ function DiscoverScreen(props: Props) {
 
     useEffect(() => {
         fetchRandomRecipe()
-    }, [fetchRandomRecipe])
+        if (catalog.length === 0) {
+            fetchCatalog()
+        }
+    }, [catalog.length, fetchCatalog, fetchRandomRecipe])
 
     useEffect(() => {
         if (isFilterActive) {
             searchCatalog(debouncedQuery)
         }
     }, [debouncedQuery, isFilterActive, searchCatalog])
+
+    const categoryCounts = useMemo(() => {
+        const counts: Record<Category, number> = {
+            entree: 4,
+            plat: 4,
+            dessert: 4,
+            "petit-dej": 4,
+            snack: 4,
+        }
+        if (catalog.length > 0) {
+            for (const cat of CATEGORIES) {
+                counts[cat] = catalog.filter((r) => r.category === cat).length
+            }
+        }
+        return counts
+    }, [catalog])
 
     const filteredRecipes = useMemo(() => {
         return searchResults.filter((recipe) => {
@@ -110,38 +134,45 @@ function DiscoverScreen(props: Props) {
     )
 
     const renderCategoryItem = useCallback<ListRenderItem<Category>>(
-        ({ item }) => (
-            <Pressable
-                onPress={() =>
-                    navigation.navigate("CategoryRecipes", {
-                        category: item,
-                        title: CATEGORY_LABELS[item],
-                    })
-                }
-                style={({ pressed }) => [
-                    styles.categoryTile,
-                    {
-                        backgroundColor: colors.surface,
-                        borderColor: colors.border,
-                        borderRadius: radius.md,
-                        padding: spacing.md,
-                        opacity: pressed ? 0.85 : 1,
-                    },
-                ]}
-            >
-                <AtomText style={styles.categoryEmoji}>{CATEGORY_ICONS[item]}</AtomText>
-                <AtomText variant="label" align="center">
-                    {CATEGORY_LABELS[item]}
-                </AtomText>
-            </Pressable>
-        ),
-        [colors.border, colors.surface, navigation, radius.md, spacing.md],
+        ({ item }) => {
+            const tile = CATEGORY_TILES[item]
+            const count = categoryCounts[item]
+            return (
+                <Pressable
+                    onPress={() =>
+                        navigation.navigate("CategoryRecipes", {
+                            category: item,
+                            title: CATEGORY_LABELS[item],
+                        })
+                    }
+                    style={({ pressed }) => [
+                        styles.categoryTile,
+                        {
+                            backgroundColor: isDark ? tile.darkBg : tile.lightBg,
+                            borderColor: colors.border,
+                            borderRadius: radius.lg,
+                            padding: spacing.md,
+                            opacity: pressed ? 0.85 : 1,
+                        },
+                    ]}
+                >
+                    <AtomText style={styles.categoryEmoji}>{tile.icon}</AtomText>
+                    <AtomText variant="label" align="center">
+                        {CATEGORY_LABELS[item]}
+                    </AtomText>
+                    <AtomText variant="caption" muted align="center">
+                        {count} recette{count > 1 ? "s" : ""}
+                    </AtomText>
+                </Pressable>
+            )
+        },
+        [categoryCounts, colors.border, isDark, navigation, radius.lg, spacing.md],
     )
 
     const categoryHeader = (
-        <View style={{ gap: spacing.md, marginBottom: spacing.md }}>
+        <View style={{ gap: spacing.md, marginBottom: spacing.sm }}>
             <View style={[styles.sectionHeader, { gap: spacing.sm }]}>
-                <AtomText variant="subtitle">Recette du jour</AtomText>
+                <AtomBadge label="✨ Recette du jour" tone="primary" />
                 <AtomButton
                     label="Tirer une autre"
                     variant="ghost"
@@ -183,7 +214,15 @@ function DiscoverScreen(props: Props) {
             scrollable={false}
         >
             <View style={[styles.container, { gap: spacing.sm }]}>
-                <SearchBar value={query} onChangeText={setQuery} />
+                <AtomText variant="caption" muted>
+                    Qu'est-ce qu'on cuisine aujourd'hui ?
+                </AtomText>
+
+                <SearchBar
+                    value={query}
+                    onChangeText={setQuery}
+                    placeholder="🔍 Rechercher une recette ou un ingrédient..."
+                />
 
                 <View style={[styles.filtersBlock, { gap: spacing.xs }]}>
                     <View style={[styles.chipRow, { gap: spacing.xs }]}>
@@ -198,10 +237,11 @@ function DiscoverScreen(props: Props) {
                                         {
                                             backgroundColor: active
                                                 ? colors.primary
-                                                : colors.surfaceAlt,
+                                                : colors.surface,
+                                            borderColor: active ? colors.primary : colors.border,
                                             borderRadius: radius.full,
-                                            paddingHorizontal: spacing.sm + 2,
-                                            paddingVertical: spacing.xs,
+                                            paddingHorizontal: spacing.sm + 4,
+                                            paddingVertical: spacing.xs + 1,
                                         },
                                     ]}
                                 >
@@ -209,7 +249,7 @@ function DiscoverScreen(props: Props) {
                                         variant="caption"
                                         style={{
                                             color: active ? colors.primaryText : colors.text,
-                                            fontWeight: "600",
+                                            fontWeight: active ? "700" : "500",
                                         }}
                                     >
                                         {diff === "all" ? "Toutes" : DIFFICULTY_LABELS[diff]}
@@ -231,10 +271,11 @@ function DiscoverScreen(props: Props) {
                                         {
                                             backgroundColor: active
                                                 ? colors.primary
-                                                : colors.surfaceAlt,
+                                                : colors.surface,
+                                            borderColor: active ? colors.primary : colors.border,
                                             borderRadius: radius.full,
-                                            paddingHorizontal: spacing.sm + 2,
-                                            paddingVertical: spacing.xs,
+                                            paddingHorizontal: spacing.sm + 4,
+                                            paddingVertical: spacing.xs + 1,
                                         },
                                     ]}
                                 >
@@ -242,7 +283,7 @@ function DiscoverScreen(props: Props) {
                                         variant="caption"
                                         style={{
                                             color: active ? colors.primaryText : colors.text,
-                                            fontWeight: "600",
+                                            fontWeight: active ? "700" : "500",
                                         }}
                                     >
                                         {dur === null ? "Toute durée" : `≤ ${dur} min`}
@@ -292,6 +333,7 @@ const styles = StyleSheet.create({
     },
     chip: {
         alignSelf: "flex-start",
+        borderWidth: 1,
     },
     sectionHeader: {
         flexDirection: "row",
@@ -308,12 +350,12 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         alignItems: "center",
         justifyContent: "center",
-        gap: 6,
-        minHeight: 96,
+        gap: 4,
+        minHeight: 108,
     },
     categoryEmoji: {
-        fontSize: 28,
-        lineHeight: 34,
+        fontSize: 30,
+        lineHeight: 36,
     },
 })
 
