@@ -112,7 +112,7 @@ export const useRecipesStore = create<RecipesState>()(
             },
 
             fetchByCategory: async (cat) => {
-                set({ categoryStatus: "loading", categoryError: null })
+                set({ categoryRecipes: [], categoryStatus: "loading", categoryError: null })
                 try {
                     const recipes = await recipeRepository.getByCategory(cat)
                     set({
@@ -132,7 +132,7 @@ export const useRecipesStore = create<RecipesState>()(
             },
 
             searchCatalog: async (text) => {
-                set({ searchStatus: "loading", searchError: null })
+                set({ searchResults: [], searchStatus: "loading", searchError: null })
                 try {
                     const recipes = await recipeRepository.search(text)
                     set({
