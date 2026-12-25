@@ -76,6 +76,7 @@ function RecipeFormScreen(props: Props) {
         existingRecipe ? String(existingRecipe.servings) : "2",
     )
     const [image, setImage] = useState(existingRecipe?.image ?? "")
+    const [photoError, setPhotoError] = useState<string | null>(null)
     const [cameraVisible, setCameraVisible] = useState(false)
 
     const [ingredients, setIngredients] = useState<IngredientRow[]>(() =>
@@ -218,14 +219,21 @@ function RecipeFormScreen(props: Props) {
                         label="Galerie"
                         variant="secondary"
                         onPress={async () => {
-                            const uri = await pickImageFromGallery()
-                            if (uri) {
-                                setImage(uri)
+                            try {
+                                setPhotoError(null)
+                                const uri = await pickImageFromGallery()
+                                if (uri) {
+                                    setImage(uri)
+                                }
+                            } catch {
+                                setPhotoError("Impossible de charger l'image depuis la galerie.")
                             }
                         }}
                         style={styles.flex}
                     />
                 </View>
+
+                {photoError ? <AtomText variant="error">{photoError}</AtomText> : null}
 
                 <AtomInput
                     label="Titre"
@@ -479,7 +487,10 @@ function RecipeFormScreen(props: Props) {
             <CameraCaptureModal
                 visible={cameraVisible}
                 onClose={() => setCameraVisible(false)}
-                onPhotoCaptured={(uri) => setImage(uri)}
+                onPhotoCaptured={(uri) => {
+                    setImage(uri)
+                    setPhotoError(null)
+                }}
             />
         </AppLayout>
     )
