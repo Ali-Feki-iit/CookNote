@@ -7,6 +7,7 @@ import AtomButton from "@/components/atoms/AtomButton"
 import AtomInput from "@/components/atoms/AtomInput"
 import AtomText from "@/components/atoms/AtomText"
 import RatingStars from "@/components/molecules/RatingStars"
+import StatusFeedback from "@/components/molecules/StatusFeedback"
 import CameraCaptureModal from "@/components/organisms/CameraCaptureModal"
 import AppLayout from "@/components/templates/AppLayout"
 import type { JournalStackParamList, PrivateRootStackParamList } from "@/navigation/types"
@@ -31,9 +32,11 @@ function NewJournalEntryScreen(props: Props) {
 
     const currentUserId = useAuthStore((s) => s.currentUserId)
     const addEntry = useJournalStore((s) => s.addEntry)
-    const { catalog, customByUser, fetchCatalog } = useRecipesStore(
+    const { catalog, catalogStatus, catalogError, customByUser, fetchCatalog } = useRecipesStore(
         useShallow((s) => ({
             catalog: s.catalog,
+            catalogStatus: s.catalogStatus,
+            catalogError: s.catalogError,
             customByUser: s.customByUser,
             fetchCatalog: s.fetchCatalog,
         })),
@@ -233,34 +236,60 @@ function NewJournalEntryScreen(props: Props) {
                     onBack={() => setRecipePickerVisible(false)}
                     scrollable={false}
                 >
-                    <FlatList
-                        data={allRecipes}
-                        keyExtractor={(item) => item.id}
-                        renderItem={({ item }) => (
-                            <Pressable
-                                onPress={() => {
-                                    setSelectedRecipeId(item.id)
-                                    setRecipePickerVisible(false)
-                                    setError(null)
-                                }}
-                                style={[
-                                    styles.pickerRow,
-                                    {
-                                        backgroundColor:
-                                            item.id === selectedRecipeId
-                                                ? colors.surfaceAlt
-                                                : colors.surface,
-                                        borderColor: colors.border,
-                                        borderRadius: radius.md,
-                                        padding: spacing.md,
-                                    },
-                                ]}
-                            >
-                                <AtomText variant="label">{item.title}</AtomText>
-                            </Pressable>
-                        )}
-                        contentContainerStyle={{ gap: spacing.xs, paddingBottom: spacing.lg }}
-                    />
+                    {allRecipes.length === 0 && catalogStatus === "loading" ? (
+                        <StatusFeedback kind="loading" message="Chargement des recettes..." />
+                    ) : allRecipes.length === 0 && catalogStatus === "error" ? (
+                        <StatusFeedback
+                            kind="error"
+                            message={catalogError ?? "Impossible de charger les recettes."}
+                            onRetry={fetchCatalog}
+                        />
+                    ) : (
+                        <FlatList
+                            data={allRecipes}
+                            keyExtractor={(item) => item.id}
+                            renderItem={({ item }) => (
+                                <Pressable
+                                    onPress={() => {
+                                        setSelectedRecipeId(item.id)
+                                        setRecipePickerVisible(false)
+                                        setError(null)
+                                    }}
+                                    style={[
+                                        styles.pickerRow,
+                                        {
+                                            backgroundColor:
+                                                item.id === selectedRecipeId
+                                                    ? colors.surfaceAlt
+                                                    : colors.surface,
+                                            borderColor: colors.border,
+                                            borderRadius: radius.md,
+                                            padding: spacing.md,
+                                        },
+                                    ]}
+                                >
+                                    <AtomText variant="label">{item.title}</AtomText>
+                                </Pressable>
+                            )}
+                            ListFooterComponent={
+                                catalogStatus === "loading" ? (
+                                    <StatusFeedback
+                                        kind="loading"
+                                        message="Chargement du catalogue..."
+                                    />
+                                ) : catalogStatus === "error" ? (
+                                    <StatusFeedback
+                                        kind="error"
+                                        message={
+                                            catalogError ?? "Impossible de charger le catalogue."
+                                        }
+                                        onRetry={fetchCatalog}
+                                    />
+                                ) : undefined
+                            }
+                            contentContainerStyle={{ gap: spacing.xs, paddingBottom: spacing.lg }}
+                        />
+                    )}
                 </AppLayout>
             </Modal>
         </AppLayout>
