@@ -90,7 +90,7 @@ function QRScannerModal(props: Props) {
                 if (err instanceof Error && err.name === "RecipeNotFoundError") {
                     setErrorMessage(`Aucune recette trouvée pour l'identifiant "${recipeId}".`)
                 } else {
-                    setErrorMessage(`Aucune recette trouvée pour l'identifiant "${recipeId}".`)
+                    setErrorMessage("Erreur de chargement. Réessayez.")
                 }
             } finally {
                 setProcessing(false)
