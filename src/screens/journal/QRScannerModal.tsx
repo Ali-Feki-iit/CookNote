@@ -1,7 +1,7 @@
 import { useIsFocused } from "@react-navigation/native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import React, { useCallback, useEffect, useRef, useState } from "react"
-import { ActivityIndicator, AppState, type AppStateStatus, Linking, StyleSheet, View } from "react-native"
+import { ActivityIndicator, AppState, Linking, StyleSheet, View } from "react-native"
 import {
     Camera,
     useCameraDevice,
