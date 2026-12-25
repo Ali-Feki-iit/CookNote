@@ -87,10 +87,13 @@ function DiscoverScreen(props: Props) {
 
     useEffect(() => {
         fetchRandomRecipe()
+    }, [fetchRandomRecipe])
+
+    useEffect(() => {
         if (catalog.length === 0) {
             fetchCatalog()
         }
-    }, [catalog.length, fetchCatalog, fetchRandomRecipe])
+    }, [catalog.length, fetchCatalog])
 
     useEffect(() => {
         if (isFilterActive) {
