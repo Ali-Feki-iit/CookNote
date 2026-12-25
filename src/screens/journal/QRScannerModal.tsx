@@ -79,7 +79,7 @@ function QRScannerModal(props: Props) {
                     .getState()
                     .fetchRecipeById(recipeId, currentUserId)
 
-                navigation.navigate("MainTabs", {
+                navigation.popTo("MainTabs", {
                     screen: "JournalTab",
                     params: {
                         screen: "NewJournalEntry",
