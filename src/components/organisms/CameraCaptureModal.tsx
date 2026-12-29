@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react"
 import {
     ActivityIndicator,
     AppState,
-    type AppStateStatus,
     Linking,
     Modal,
     StyleSheet,
