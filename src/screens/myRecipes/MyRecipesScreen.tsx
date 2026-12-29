@@ -11,7 +11,7 @@ import RecipeList from "@/components/organisms/RecipeList"
 import AppLayout from "@/components/templates/AppLayout"
 import type { MyRecipesStackParamList, PrivateRootStackParamList } from "@/navigation/types"
 import { useAuthStore } from "@/store/useAuthStore"
-import { useUserFavoriteIds } from "@/store/useFavoritesStore"
+import { useFavoritesStore, useUserFavoriteIds } from "@/store/useFavoritesStore"
 import { useRecipesStore } from "@/store/useRecipesStore"
 import { useTheme } from "@/theme/ThemeContext"
 import type { Recipe } from "@/types/recipe.types"
@@ -28,6 +28,7 @@ function MyRecipesScreen(props: Props) {
 
     const currentUserId = useAuthStore((s) => s.currentUserId)
     const favoriteIds = useUserFavoriteIds(currentUserId)
+    const removeFavorite = useFavoritesStore((s) => s.removeFavorite)
 
     const {
         catalog,
@@ -85,12 +86,15 @@ function MyRecipesScreen(props: Props) {
                     {
                         text: "Supprimer",
                         style: "destructive",
-                        onPress: () => deleteCustomRecipe(currentUserId, recipe.id),
+                        onPress: () => {
+                            deleteCustomRecipe(currentUserId, recipe.id)
+                            removeFavorite(currentUserId, recipe.id)
+                        },
                     },
                 ],
             )
         },
-        [currentUserId, deleteCustomRecipe],
+        [currentUserId, deleteCustomRecipe, removeFavorite],
     )
 
     const renderCustomItem = useCallback<ListRenderItem<Recipe>>(
