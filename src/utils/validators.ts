@@ -49,8 +49,8 @@ export function validateRecipeForm(input: RecipeFormInput): Record<string, strin
         errors.durationMin = "La durée doit être supérieure à 0 minute."
     }
 
-    if (!Number.isFinite(input.servings) || input.servings < 1 || input.servings > 8) {
-        errors.servings = "Le nombre de personnes doit être compris entre 1 et 8."
+    if (!Number.isInteger(input.servings) || input.servings < 1 || input.servings > 8) {
+        errors.servings = "Le nombre de personnes doit être un entier entre 1 et 8."
     }
 
     if (input.ingredients.length < 1) {

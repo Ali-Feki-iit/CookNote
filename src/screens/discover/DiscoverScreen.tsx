@@ -86,14 +86,8 @@ function DiscoverScreen(props: Props) {
     const isDailyFavorite = useIsFavorite(currentUserId, recipeOfTheDay?.id ?? "")
 
     useEffect(() => {
-        fetchRandomRecipe()
-    }, [fetchRandomRecipe])
-
-    useEffect(() => {
-        if (catalog.length === 0) {
-            fetchCatalog()
-        }
-    }, [catalog.length, fetchCatalog])
+        Promise.all([fetchRandomRecipe(), fetchCatalog()])
+    }, [fetchCatalog, fetchRandomRecipe])
 
     useEffect(() => {
         if (isFilterActive) {

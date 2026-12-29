@@ -77,4 +77,12 @@ describe("validateRecipeForm", () => {
         expect(badContentErrors.ingredients).toBeDefined()
         expect(badContentErrors.steps).toBeDefined()
     })
+
+    it("requires servings to be an integer between 1 and 8", () => {
+        expect(validateRecipeForm({ ...validInput, servings: 1 }).servings).toBeUndefined()
+        expect(validateRecipeForm({ ...validInput, servings: 8 }).servings).toBeUndefined()
+        expect(validateRecipeForm({ ...validInput, servings: 2.5 }).servings).toBeDefined()
+        expect(validateRecipeForm({ ...validInput, servings: 0 }).servings).toBeDefined()
+        expect(validateRecipeForm({ ...validInput, servings: 9 }).servings).toBeDefined()
+    })
 })
