@@ -2,6 +2,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import React from "react"
 import { Text } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import type {
     AppTabsParamList,
     DiscoverStackParamList,
@@ -75,6 +76,7 @@ function renderTabIcon(
 
 function AppTabs() {
     const { colors } = useTheme()
+    const insets = useSafeAreaInsets()
 
     return (
         <Tab.Navigator
@@ -90,9 +92,9 @@ function AppTabs() {
                 tabBarStyle: {
                     backgroundColor: colors.surface,
                     borderTopColor: colors.border,
-                    height: 64,
+                    height: 64 + insets.bottom,
                     paddingTop: 6,
-                    paddingBottom: 8,
+                    paddingBottom: 8 + insets.bottom,
                 },
                 tabBarIcon: ({ focused, size }) => renderTabIcon(route.name, focused, size),
             })}

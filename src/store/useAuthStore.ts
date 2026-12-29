@@ -4,7 +4,7 @@ import { zustandMmkvStorage } from "@/store/storage"
 import type { LoginPayload, RegisterPayload, StoredUser, User } from "@/types/user.types"
 import { generateSalt, generateUserId, hashPassword, verifyPassword } from "@/utils/crypto"
 
-type AuthStatus = "idle" | "loading" | "error"
+type AuthStatus = "idle" | "loading" | "success" | "error"
 
 type AuthState = {
     users: StoredUser[]
@@ -68,7 +68,7 @@ export const useAuthStore = create<AuthState>()(
                     set((state) => ({
                         users: [...state.users, newUser],
                         currentUserId: newUser.id,
-                        status: "idle",
+                        status: "success",
                         error: null,
                     }))
                 } catch {
@@ -107,7 +107,7 @@ export const useAuthStore = create<AuthState>()(
 
                     set({
                         currentUserId: user.id,
-                        status: "idle",
+                        status: "success",
                         error: null,
                     })
                 } catch {

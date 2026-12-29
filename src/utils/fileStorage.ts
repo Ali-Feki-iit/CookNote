@@ -26,6 +26,10 @@ export async function pickImageFromGallery(): Promise<string | null> {
         quality: 0.8,
     })
 
+    if (result.errorCode) {
+        throw new Error(result.errorMessage ?? result.errorCode)
+    }
+
     if (result.didCancel || !result.assets || result.assets.length === 0) {
         return null
     }

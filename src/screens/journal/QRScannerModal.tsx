@@ -1,7 +1,7 @@
 import { useIsFocused } from "@react-navigation/native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import React, { useCallback, useEffect, useRef, useState } from "react"
-import { ActivityIndicator, AppState, type AppStateStatus, Linking, StyleSheet, View } from "react-native"
+import { ActivityIndicator, AppState, Linking, StyleSheet, View } from "react-native"
 import {
     Camera,
     useCameraDevice,
@@ -90,7 +90,7 @@ function QRScannerModal(props: Props) {
                 if (err instanceof Error && err.name === "RecipeNotFoundError") {
                     setErrorMessage(`Aucune recette trouvée pour l'identifiant "${recipeId}".`)
                 } else {
-                    setErrorMessage(`Aucune recette trouvée pour l'identifiant "${recipeId}".`)
+                    setErrorMessage("Erreur de chargement. Réessayez.")
                 }
             } finally {
                 setProcessing(false)
