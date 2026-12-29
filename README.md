@@ -84,21 +84,6 @@ npm run lint
 
 ---
 
-## Captures d'écran
-
-| Écran | Aperçu |
-| --- | --- |
-| Connexion | ![Connexion](docs/screenshots/connexion.png) |
-| Découvrir | ![Découvrir](docs/screenshots/decouvrir.png) |
-| Détail recette | ![Détail recette](docs/screenshots/detail.png) |
-| Formulaire recette | ![Formulaire recette](docs/screenshots/formulaire.png) |
-| Liste de courses | ![Liste de courses](docs/screenshots/courses.png) |
-| Carnet culinaire | ![Carnet culinaire](docs/screenshots/carnet.png) |
-| Profil | ![Profil](docs/screenshots/profil.png) |
-| Thème sombre | ![Thème sombre](docs/screenshots/theme-sombre.png) |
-
----
-
 ## Scénario de test QR Code
 
 Le scanner QR (`Carnet` → `Scanner un QR`) reconnaît les QR codes au format :

@@ -1,6 +1,6 @@
 import { useNavigation } from "@react-navigation/native"
 import type { NativeStackNavigationProp, NativeStackScreenProps } from "@react-navigation/native-stack"
-import React, { useCallback } from "react"
+import React, { useCallback, useMemo } from "react"
 import { FlatList, Image, type ListRenderItem, Pressable, StyleSheet, View } from "react-native"
 import AtomBadge from "@/components/atoms/AtomBadge"
 import AtomButton from "@/components/atoms/AtomButton"
@@ -24,6 +24,11 @@ function JournalListScreen(props: Props) {
     const currentUserId = useAuthStore((s) => s.currentUserId)
     const entries = useUserJournalEntries(currentUserId)
     const { count, averageRating } = useJournalStats(currentUserId)
+
+    const sortedEntries = useMemo(
+        () => [...entries].sort((a, b) => b.date.localeCompare(a.date)),
+        [entries],
+    )
 
     const renderItem = useCallback<ListRenderItem<JournalEntry>>(
         ({ item }) => (
@@ -101,7 +106,7 @@ function JournalListScreen(props: Props) {
                     />
                 ) : (
                     <FlatList
-                        data={entries}
+                        data={sortedEntries}
                         keyExtractor={(item) => item.id}
                         renderItem={renderItem}
                         contentContainerStyle={{ gap: spacing.sm + 2, paddingBottom: spacing.lg }}
